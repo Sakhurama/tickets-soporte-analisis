@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets de soporte Skolmi</title>
+<meta name="claude:search" content="Tablero de análisis de los tickets de soporte de Skolmi en 2026: categorías, problemas más repetidos, línea de tiempo, incidentes, casos abiertos y recomendaciones. Se parece a un informe de datos de una mesa de ayuda, con gráficos de barras, una línea de tiempo de puntos y tablas filtrables.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: informe interno sobrio, como la mesa de gráficos de un periódico
+   IDEA: el informe mensual de una mesa de ayuda, hallazgo primero
+   PICTURE: línea de tiempo de puntos por categoría y barras de problemas repetidos
+   COLOUR and TYPE: blanco, tinta casi negra, azul para pagos, ámbar para Signio; Source Serif 4 + Inter
+   LAYOUT: una columna de hasta 1240px, tarjetas en rejillas que se apilan en el teléfono */
+:root{color-scheme:light dark;
+--color-bg:light-dark(#ffffff,#131418);--color-panel:light-dark(#f7f7f5,#1c1e23);--color-fg:light-dark(#16171b,#ececee);
+--color-fg-muted:light-dark(#5b5f67,#a3a7ae);--color-border-line:light-dark(#e2e2dd,#30333a);
+--font-anthropic-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:"Source Serif 4",Georgia,serif;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:19px;--cds-font-size-title:34px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:36px;--cds-pad-sm:6px;--cds-pad-md:10px;--cds-pad-lg:18px;--cds-radius:10px;
+--c0:light-dark(#1d4ed8,#6f8fff);--c1:light-dark(#d97706,#f2a541);--c2:light-dark(#7b8393,#8f97a7);
+--cds-chart-muted:light-dark(#cfd2d8,#454953);--cds-chart-grid:light-dark(#ebe9e5,#292c32);--cds-chart-axis:light-dark(#c8c8c2,#3b3e45);
+--cds-chart-reference:light-dark(#8e9097,#80848d);--cds-chart-status-critical:light-dark(#c2410c,#f97316);--cds-text-secondary:var(--color-fg-muted);
+--cds-surface-popover:light-dark(#ffffff,#24272d);--cds-border:var(--color-border-line);--cds-shadow-popover:0 6px 24px rgba(0,0,0,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:15px/1.5 var(--font-anthropic-sans);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.dash-select{font:inherit;font-size:16px;color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
+.dash-select:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+.dash-skeleton{color:transparent}
+.sk-foot{margin-top:var(--cds-gap-xl);color:var(--color-fg-muted);font-size:13px;border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.sk { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.sk-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.2; }
+.sk-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.sk-lede { font-size: var(--cds-font-size-heading); line-height: 1.45; margin: var(--cds-gap-md) 0 0; max-width: 64ch; }
+.sk-lede b { font-weight: var(--cds-font-weight-medium); }
+.sk-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.sk-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.sk-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); max-width: 72ch; line-height: 1.45; }
+.sk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.sk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.sk-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.sk-tile-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.sk-tile-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.4; }
+.sk-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+.sk-chart { position: relative; width: 100%; min-height: 240px; }
+.sk-chart svg { display: block; }
+.sk-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.sk-chart text.sk-strong { fill: var(--color-fg); }
+.sk-chart .tick line { stroke: var(--cds-chart-grid); }
+.sk-chart .domain { stroke: var(--cds-chart-axis); }
+.sk-click { cursor: pointer; }
+.sk-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); max-width: 260px; z-index: 5; line-height: 1.4; }
+.sk-tip b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); display: block; }
+.sk-tip span { color: var(--cds-text-secondary); display: block; }
+.sk-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+.sk-legend li { display: flex; align-items: center; gap: 6px; }
+.sk-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; background: var(--cds-chart-muted); }
+.sk-sw-line { width: 0; height: 12px; border-radius: 0; border-left: 2px dashed var(--cds-chart-reference); background: none; }
+.sk-findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); }
+.sk-finding h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); line-height: 1.35; }
+.sk-finding p { margin: 0; font-size: var(--cds-font-size-body); line-height: 1.5; }
+.sk-finding b { font-weight: var(--cds-font-weight-medium); }
+.sk-tablewrap { overflow: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.sk-tall { max-height: 480px; }
+.sk-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+.sk-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); white-space: nowrap; }
+.sk-table td { padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.4; }
+.sk-table tr:last-child td { border-bottom: none; }
+.sk-table .sk-num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.sk-table .sk-nw { white-space: nowrap; }
+.sk-table .sk-wide { min-width: 220px; }
+.sk-recs { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--cds-gap-md); line-height: 1.5; max-width: 78ch; }
+.sk-recs b { font-weight: var(--cds-font-weight-medium); }
+.sk-filter { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sk-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sk-details p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; max-width: 78ch; }
+.sk-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; margin: 0; }
+@media print { .sk-tall { max-height: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="sk" lang="es">
+
+<header id="resumen">
+  <h1 class="sk-title">Tickets de soporte Skolmi</h1>
+  <p class="sk-sub">Grupo de soporte de asesoras y desarrollo · 2 de febrero – 7 de diciembre de 2026 · cada caso cuenta una vez</p>
+  <p class="sk-lede" data-read lang="es"><b data-draw="val" class="dash-skeleton" data-source="por_categoria" data-field="categoria" data-row="0">—</b> es la categoría con más reportes: <b data-draw="val" class="dash-skeleton" data-source="por_categoria" data-field="reportes" data-row="0">—</b> de <b data-draw="val" class="dash-skeleton" data-source="kpis" data-field="total" data-row="0">—</b> (<span data-draw="val" data-fmt="pct" class="dash-skeleton" data-source="por_categoria" data-field="pct" data-row="0">—</span>), seguida de <b data-draw="val" class="dash-skeleton" data-source="por_categoria" data-field="categoria" data-row="1">—</b> con <span data-draw="val" class="dash-skeleton" data-source="por_categoria" data-field="reportes" data-row="1">—</span>. En las últimas dos semanas la presión sube: <b data-draw="val" class="dash-skeleton" data-source="kpis" data-field="recientes_pagos" data-row="0">—</b> de <b data-draw="val" class="dash-skeleton" data-source="kpis" data-field="recientes_total" data-row="0">—</b> reportes fueron de pagos.</p>
+</header>
+
+<section id="indicadores" class="sk-tiles">
+  <div class="sk-card" id="tile-total">
+    <p class="sk-tile-label">Reportes nuevos</p>
+    <p class="sk-tile-num"><span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="total" data-row="0">—</span></p>
+    <p class="sk-tile-foot">Sin contar <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="reiteraciones" data-row="0">—</span> reiteraciones del mismo caso</p>
+  </div>
+  <div class="sk-card" id="tile-pagos">
+    <p class="sk-tile-label">Pagos</p>
+    <p class="sk-tile-num"><span data-draw="val" data-fmt="pct" class="dash-skeleton" data-source="kpis" data-field="pct_pagos" data-row="0">—</span></p>
+    <p class="sk-tile-foot"><span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="pagos" data-row="0">—</span> reportes del total</p>
+  </div>
+  <div class="sk-card" id="tile-firma">
+    <p class="sk-tile-label">Firma de documentos (Signio)</p>
+    <p class="sk-tile-num"><span data-draw="val" data-fmt="pct" class="dash-skeleton" data-source="por_categoria" data-field="pct" data-where="categoria=Firma de documentos (Signio)">—</span></p>
+    <p class="sk-tile-foot"><span data-draw="val" class="dash-skeleton" data-source="por_categoria" data-field="reportes" data-where="categoria=Firma de documentos (Signio)">—</span> reportes del total</p>
+  </div>
+  <div class="sk-card" id="tile-respuesta">
+    <p class="sk-tile-label">Con respuesta visible de desarrollo</p>
+    <p class="sk-tile-num"><span data-draw="val" data-fmt="pct" class="dash-skeleton" data-source="kpis" data-field="pct_respuesta" data-row="0">—</span></p>
+    <p class="sk-tile-foot"><span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="con_respuesta" data-row="0">—</span> reportes respondidos en el grupo</p>
+  </div>
+  <div class="sk-card" id="tile-mediana">
+    <p class="sk-tile-label">Primera respuesta visible (mediana)</p>
+    <p class="sk-tile-num"><span data-draw="val" data-fmt="min" class="dash-skeleton" data-source="kpis" data-field="mediana_respuesta_min" data-row="0">—</span></p>
+    <p class="sk-tile-foot"><span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="mas_de_un_dia" data-row="0">—</span> casos esperaron más de un día</p>
+  </div>
+  <div class="sk-card" id="tile-escalados">
+    <p class="sk-tile-label">Escalados por coordinación</p>
+    <p class="sk-tile-num"><span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="escalados" data-row="0">—</span></p>
+    <p class="sk-tile-foot">Reportes que necesitaron que coordinación etiquetara a desarrollo</p>
+  </div>
+</section>
+
+<section id="que-se-reporta">
+  <h2 class="sk-h2">¿Qué se reporta?</h2>
+  <p class="sk-note">Toca una categoría para ver sus reportes en la tabla del final.</p>
+  <div class="sk-two">
+    <div class="sk-card" id="card-categorias">
+      <h3 class="sk-h3">Reportes por categoría</h3>
+      <div class="sk-chart dash-skeleton" data-draw="cat_chart" data-source="por_categoria"></div>
+    </div>
+    <div class="sk-card" id="card-repetidos">
+      <h3 class="sk-h3">Los 12 problemas que más se repiten</h3>
+      <div class="sk-chart dash-skeleton" data-draw="sub_chart" data-source="por_subcategoria"></div>
+    </div>
+  </div>
+</section>
+
+<section id="linea-tiempo" class="sk-card">
+  <h2 class="sk-h2">Línea de tiempo de los reportes</h2>
+  <p class="sk-note">Cada punto es un reporte. Las líneas punteadas marcan el inicio de los incidentes mayores (tabla más abajo). Se ven dos picos: el 2 de febrero y la última semana de noviembre.</p>
+  <ul class="sk-legend">
+    <li><span class="sk-sw" data-c="0"></span>Pagos</li>
+    <li><span class="sk-sw" data-c="1"></span>Firma de documentos (Signio)</li>
+    <li><span class="sk-sw" data-c="2"></span>Otras categorías</li>
+    <li><span class="sk-sw sk-sw-line"></span>Incidente mayor</li>
+  </ul>
+  <div class="sk-chart dash-skeleton" style="min-height: 360px" data-draw="timeline" data-source="reportes incidentes por_categoria"></div>
+</section>
+
+<section id="hallazgos">
+  <h2 class="sk-h2">Hallazgos</h2>
+  <div class="sk-findings">
+    <article class="sk-card sk-finding" id="h-pasarela">
+      <h3>Pagos encabeza, pero la pasarela casi nunca es la culpable</h3>
+      <p>De <b data-draw="val" class="dash-skeleton" data-source="kpis" data-field="pagos" data-row="0">—</b> reportes de pagos, <b data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Pago rechazado">—</b> son pagos rechazados. Cuando se conoce la causa, está del lado del banco o del acudiente: franquicia American Express no aceptada, error en la app del banco o PSE sin terminar. Caídas reales de un medio de pago hubo pocas (<span data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Pasarela o medio de pago no disponible">—</span> reportes; la principal, Bancolombia el 23 y 24 de febrero). Los errores al crear links de pago (<span data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Error al crear link de pago">—</span>) llegaron en tandas: 29 de mayo, 22–23 de octubre y 30 de noviembre.</p>
+    </article>
+    <article class="sk-card sk-finding" id="h-no-registrados">
+      <h3>Lo urgente: pagos que no quedan asociados al proceso</h3>
+      <p><b data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Pago no registrado o por validar">—</b> reportes de pagos hechos que no aparecen en Sisacad o que hubo que validar a mano; <b data-draw="val" class="dash-skeleton" data-source="kpis" data-field="no_registrado_recientes" data-row="0">—</b> de ellos entre el 26 de noviembre y el 1 de diciembre, justo después del mantenimiento del 25. El 23 de octubre desarrollo ya había advertido intermitencia en el registro de pagos tras una actualización. En el proceso 12674 hay dos links pagados por el mismo valor: posible doble cobro.</p>
+    </article>
+    <article class="sk-card sk-finding" id="h-signio">
+      <h3>Signio es el segundo foco, y parte son bugs corregibles</h3>
+      <p><b data-draw="val" class="dash-skeleton" data-source="por_categoria" data-field="reportes" data-where="categoria=Firma de documentos (Signio)">—</b> reportes de firma. <b data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Firmado en Signio, pendiente en Sisacad">—</b> son documentos ya firmados en Signio que Sisacad sigue mostrando como pendientes (falla de sincronización) y <b data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Documento extranjero o con cero inicial">—</b> son documentos extranjeros o que empiezan en 0 (Honduras, Ecuador): apunta a que el número de documento se guarda como número y pierde el cero. Otros <span data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Datos no coinciden">—</span> son «los datos no coinciden», que se resuelven con el formulario de actualización de Signio.</p>
+    </article>
+    <article class="sk-card sk-finding" id="h-autoservicio">
+      <h3>Trabajo manual que podría ser autoservicio</h3>
+      <p><b data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Habilitar paso 1">—</b> solicitudes de «habilitar paso 1», todas de renovaciones, y <span data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Cambio de correo o datos">—</span> cambios de correo o datos del acudiente. Desarrollo aclaró que el correo del acudiente se puede cambiar directamente en Signio, así que parte de esto lo pueden resolver las asesoras sin escalar.</p>
+    </article>
+    <article class="sk-card sk-finding" id="h-mia">
+      <h3>MIA: el correo de recuperación no llega</h3>
+      <p><b data-draw="val" class="dash-skeleton" data-source="por_subcategoria" data-field="reportes" data-where="subcategoria=Acceso o contraseña">—</b> reportes de acudientes o estudiantes que no pueden entrar a MIA. En varios, el correo de «olvidé mi contraseña» nunca llegó (7 de abril, 14 de julio y otra vez el 16 de julio con el mismo estudiante), y la salida fue asignar una contraseña genérica publicada en el grupo.</p>
+    </article>
+    <article class="sk-card sk-finding" id="h-despliegues">
+      <h3>Los cambios en horario laboral salen caros</h3>
+      <p>Dos de los incidentes más largos fueron cambios propios en horas de atención: el lanzamiento de la integración de referidos el 2 de febrero dejó a 4 asesoras sin enviar links durante <b data-draw="val" class="dash-skeleton" data-source="incidentes" data-field="duracion" data-where="orden=1">—</b>, y el mantenimiento del 25 de noviembre, iniciado a las 17:13, dejó Sisacad fuera <b data-draw="val" class="dash-skeleton" data-source="incidentes" data-field="duracion" data-where="orden=4">—</b>. <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="despues_17" data-row="0">—</span> reportes llegaron después de las 17:00, y las asesoras atienden hasta las 17:30–18:00.</p>
+    </article>
+    <article class="sk-card sk-finding" id="h-seguimiento">
+      <h3>El chat no deja ver qué se resolvió</h3>
+      <p>Solo <b data-draw="val" class="dash-skeleton" data-source="kpis" data-field="con_respuesta" data-row="0">—</b> de <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="total" data-row="0">—</span> reportes tienen una respuesta de desarrollo visible en el grupo (también se responde por otro canal). Cuando la hay es rápida, con una mediana de <span data-draw="val" data-fmt="min" class="dash-skeleton" data-source="kpis" data-field="mediana_respuesta_min" data-row="0">—</span>, pero <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="mas_de_un_dia" data-row="0">—</span> casos esperaron días. Hubo <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="reiteraciones" data-row="0">—</span> reiteraciones, <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="escalados" data-row="0">—</span> escalamientos de coordinación y <span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="formales_sin_proceso" data-row="0">—</span> tickets formales sin número de proceso.</p>
+    </article>
+  </div>
+</section>
+
+<section id="abiertos">
+  <h2 class="sk-h2">Casos recientes sin respuesta visible</h2>
+  <p class="sk-note"><span data-draw="val" class="dash-skeleton" data-source="kpis" data-field="recientes_sin_respuesta" data-row="0">—</span> reportes desde el 23 de noviembre sin respuesta de desarrollo en el grupo. Puede que se hayan atendido por otro canal: vale la pena confirmarlos uno por uno.</p>
+  <div class="sk-tablewrap">
+    <table class="sk-table" data-source="reportes" data-row-key="id">
+      <thead><tr><th data-field="fecha">Fecha</th><th data-field="proceso">Proceso</th><th data-field="categoria">Categoría</th><th data-field="resumen">Resumen</th><th data-field="asesora">Asesora</th><th data-field="reiteraciones" class="sk-num">Reiteraciones</th></tr></thead>
+      <tbody data-draw="abiertos_body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="incidentes">
+  <h2 class="sk-h2">Incidentes mayores</h2>
+  <p class="sk-note">Episodios en los que varias asesoras quedaron bloqueadas a la vez o un servicio estuvo caído.</p>
+  <div class="sk-tablewrap">
+    <table class="sk-table" data-source="incidentes" data-row-key="orden">
+      <thead><tr><th data-field="orden" class="sk-num">#</th><th data-field="inicio">Inicio</th><th data-field="duracion">Duración</th><th data-field="incidente">Incidente</th><th data-field="origen">Origen</th><th data-field="reportes" class="sk-num">Reportes</th><th data-field="impacto">Impacto</th></tr></thead>
+      <tbody data-draw="inc_body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="cuando">
+  <h2 class="sk-h2">¿Cuándo llegan?</h2>
+  <div class="sk-two">
+    <div class="sk-card" id="card-mes">
+      <h3 class="sk-h3">Reportes por mes</h3>
+      <ul class="sk-legend">
+        <li><span class="sk-sw" data-c="0"></span>Pagos</li>
+        <li><span class="sk-sw" data-c="1"></span>Firma (Signio)</li>
+        <li><span class="sk-sw" data-c="2"></span>Otras</li>
+      </ul>
+      <div class="sk-chart dash-skeleton" data-draw="mes_chart" data-source="por_mes"></div>
+      <p class="sk-note">Febrero (temporada de matrículas y lanzamiento de la integración con Wolkvox) y noviembre (matrículas del próximo año) son los meses de más carga.</p>
+    </div>
+    <div class="sk-card" id="card-hora">
+      <h3 class="sk-h3">Reportes por hora del día</h3>
+      <ul class="sk-legend">
+        <li><span class="sk-sw" data-c="0"></span>Jornada</li>
+        <li><span class="sk-sw sk-sw-late"></span>Desde las 17:00</li>
+      </ul>
+      <div class="sk-chart dash-skeleton" data-draw="hora_chart" data-source="por_hora"></div>
+      <p class="sk-note">Hay dos picos: a primera hora (9:00) y a media tarde (14:00). Cualquier mantenimiento antes de las 18:30 coincide con atención activa.</p>
+    </div>
+  </div>
+</section>
+
+<section id="asesoras" class="sk-card">
+  <h2 class="sk-h2">¿Quién reporta y cómo?</h2>
+  <p class="sk-note">El formato «TICKET SOPORTE» se usa en <span data-draw="val" data-fmt="pct" class="dash-skeleton" data-source="kpis" data-field="pct_formales" data-row="0">—</span> de los reportes; el resto llega como mensaje suelto, a veces solo con una captura. El volumen depende de cuántas familias atiende cada asesora, así que no mide desempeño.</p>
+  <ul class="sk-legend">
+    <li><span class="sk-sw" data-c="0"></span>Ticket formal</li>
+    <li><span class="sk-sw"></span>Mensaje informal</li>
+  </ul>
+  <div class="sk-chart dash-skeleton" data-draw="asesora_chart" data-source="por_asesora"></div>
+</section>
+
+<section id="recomendaciones">
+  <h2 class="sk-h2">Qué haría primero</h2>
+  <ol class="sk-recs">
+    <li><b>Esta semana, conciliar los pagos sin asociar.</b> Revisar la confirmación automática de la pasarela hacia Sisacad (webhook) desde el 25 de noviembre, asociar a mano los procesos 12671, 12693, 12696, 12675, 12674 y 12557, y verificar el posible doble pago del 12674.</li>
+    <li><b>Arreglar la sincronización Signio → Sisacad</b> con reintento automático y un botón «resincronizar firmas», y guardar el número de documento como texto para no perder ceros iniciales ni romper documentos extranjeros.</li>
+    <li><b>Mostrar en Sisacad el motivo de cada rechazo.</b> Guardar el código de respuesta de la pasarela en cada intento y dejar buscar por referencia de pago, para que la asesora le conteste al acudiente sin escalar.</li>
+    <li><b>MIA: revisar el envío de correos de recuperación</b> (cola de envío y autenticación SPF/DKIM del dominio) y permitir que soporte mande un enlace de restablecimiento en vez de una contraseña genérica.</li>
+    <li><b>Autoservicio para asesoras:</b> botón «habilitar paso» en renovaciones y edición del correo y los datos del acudiente desde Sisacad.</li>
+    <li><b>Guía rápida de rechazos de pago.</b> Qué decirle al acudiente según el caso: banco caído (consultar la página de estado del banco), American Express no aceptada, PSE sin terminar, probar otro banco o tarjeta.</li>
+    <li><b>Ventana de cambios fuera de horario:</b> después de las 18:30 o en fin de semana, con aviso previo en el grupo y prueba en un entorno de pruebas antes de lanzar integraciones.</li>
+    <li><b>Pasar los tickets a un formulario con estado.</b> Un Google Form conectado a una hoja (ya tienen Workspace) con número de proceso, tipo, categoría y captura obligatorios, y estado abierto / en revisión / resuelto visible para todos. De paso, dejar de publicar correos, teléfonos, cédulas y contraseñas en el grupo.</li>
+  </ol>
+</section>
+
+<section id="todos">
+  <h2 class="sk-h2">Todos los reportes</h2>
+  <div class="sk-filter">
+    <label for="sk-cat">Categoría</label>
+    <select id="sk-cat" class="dash-select" data-draw="cat_select" aria-label="Filtrar por categoría" data-source="por_categoria"></select>
+  </div>
+  <div class="sk-tablewrap sk-tall">
+    <table class="sk-table" data-source="reportes" data-row-key="id">
+      <thead><tr><th data-field="fecha">Fecha</th><th data-field="asesora">Asesora</th><th data-field="categoria">Categoría</th><th data-field="subcategoria">Problema</th><th data-field="proceso">Proceso</th><th data-field="resumen">Resumen</th><th>Respuesta visible</th></tr></thead>
+      <tbody data-draw="todos_body"></tbody>
+    </table>
+  </div>
+</section>
+
+<details class="sk-details" id="metodo">
+  <summary>Cómo se contó</summary>
+  <p>Cada fila es un reporte nuevo de una asesora o de coordinación, clasificado a mano a partir del chat. Si alguien volvió a preguntar por el mismo caso, cuenta como reiteración y no como reporte nuevo. No se cuentan los avisos de pagos de pre-ICFES para registrar, la invitación a reunión, los anuncios de desarrollo ni los mensajes que solo tenían una imagen sin texto. Los días del final del chat («mar», «mié», «37 min») se tomaron como 1, 2 y 7 de diciembre.</p>
+  <p>«Respuesta visible» es la primera respuesta de desarrollo en el grupo; si se respondió por otro canal, aquí no aparece. «Últimas dos semanas» va del 23 de noviembre al 7 de diciembre. No se incluyeron datos personales de las familias, solo números de proceso.</p>
+</details>
+
+</div>
+<p class="sk-foot">Fuente: chat del grupo de soporte de Skolmi, clasificado a mano. Datos hasta el 7 de diciembre de 2026.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script type="application/json" id="sk-data">{"reportes": [{"id": "R01", "fecha": "2026-02-02", "hora": "08:31", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 8, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "11876", "tipo_proceso": "Matrícula", "categoria": "Errores de Sisacad", "subcategoria": "Error 500", "resumen": "Error 500 al reenviar el proceso y al subir soporte de pago (también 12062)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R02", "fecha": "2026-02-02", "hora": "11:11", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 11, "asesora": "CAS06 Camilo", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Links de matrícula (Wolkvox)", "subcategoria": "Link no se envía / no llega a Sisacad", "resumen": "Error 500 al enviar enlace de matrícula nueva", "respuesta_visible": "Sí", "respuesta_dev_min": 11, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R03", "fecha": "2026-02-02", "hora": "11:19", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 11, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Links de matrícula (Wolkvox)", "subcategoria": "Link no se envía / no llega a Sisacad", "resumen": "Wolkvox marca enviado pero Sisacad no registra", "respuesta_visible": "Sí", "respuesta_dev_min": 3, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R04", "fecha": "2026-02-02", "hora": "13:15", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 13, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Links de matrícula (Wolkvox)", "subcategoria": "Link no se envía / no llega a Sisacad", "resumen": "Después del arreglo, el link sigue sin enviarse", "respuesta_visible": "Sí", "respuesta_dev_min": 39, "escalado_coordinacion": "Sí", "reiteraciones": 1}, {"id": "R05", "fecha": "2026-02-02", "hora": "14:36", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 14, "asesora": "CAS07 Kelly", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Links de matrícula (Wolkvox)", "subcategoria": "Link no se envía / no llega a Sisacad", "resumen": "Lead nuevo creado, enlace no se envía", "respuesta_visible": "Sí", "respuesta_dev_min": 27, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R06", "fecha": "2026-02-02", "hora": "14:48", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Links de matrícula (Wolkvox)", "subcategoria": "Link no se envía / no llega a Sisacad", "resumen": "Lead del 22 ene, enlace no se envía", "respuesta_visible": "Sí", "respuesta_dev_min": 15, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R07", "fecha": "2026-02-02", "hora": "14:49", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 14, "asesora": "CAS08 Yibi", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Links de matrícula (Wolkvox)", "subcategoria": "Link no se envía / no llega a Sisacad", "resumen": "No se envía; se mandó desde Sisacad (lead queda a nombre de otro asesor)", "respuesta_visible": "Sí", "respuesta_dev_min": 14, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R08", "fecha": "2026-02-02", "hora": "16:01", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 16, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "12062", "tipo_proceso": "Matrícula", "categoria": "Proceso bloqueado", "subcategoria": "No deja avanzar de paso", "resumen": "Paso 2: buscar acudiente no devuelve resultados", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R09", "fecha": "2026-02-03", "hora": "12:06", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Martes", "hora_num": 12, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "12166", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago rechazado, piden el motivo", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R10", "fecha": "2026-02-05", "hora": "09:59", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Jueves", "hora_num": 9, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11321", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Datos no coinciden", "resumen": "No deja firmar el último documento por actualización de datos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R11", "fecha": "2026-02-06", "hora": "13:29", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Viernes", "hora_num": 13, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11220", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Datos no coinciden", "resumen": "Firmó la ficha; los otros 2 documentos dicen que la información no coincide", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R12", "fecha": "2026-02-09", "hora": "18:12", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 18, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "12112", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago rechazado desde dos cuentas distintas", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R13", "fecha": "2026-02-10", "hora": "16:07", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Martes", "hora_num": 16, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11370", "tipo_proceso": "Renovación", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago rechazado, error con el número de documento", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R14", "fecha": "2026-02-11", "hora": "12:03", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Miércoles", "hora_num": 12, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "12200", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Datos no coinciden", "resumen": "Al firmar sobres no deja escoger la fecha de nacimiento", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R15", "fecha": "2026-02-11", "hora": "12:53", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Miércoles", "hora_num": 12, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "11571", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Error 'no hay stock' al pagar", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R16", "fecha": "2026-02-13", "hora": "09:30", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Viernes", "hora_num": 9, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "12251", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Datos no coinciden", "resumen": "Error al firmar sobres; Signio pide formulario de actualización de datos", "respuesta_visible": "Sí", "respuesta_dev_min": 34, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R17", "fecha": "2026-02-13", "hora": "16:03", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Viernes", "hora_num": 16, "asesora": "CAS06 Camilo", "formato": "Ticket formal", "proceso": "11745", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Error al generar o abrir documentos", "resumen": "Error 410 al firmar la carta de compromiso", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R18", "fecha": "2026-02-16", "hora": "08:07", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 8, "asesora": "CAS04 Silvia", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Sin dato", "categoria": "Errores de Sisacad", "subcategoria": "Caída o mantenimiento", "resumen": "Fallas al ingresar a la plataforma", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R19", "fecha": "2026-02-16", "hora": "15:42", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 15, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "10753", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Documento extranjero o con cero inicial", "resumen": "No genera sobres; documento de Honduras", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R20", "fecha": "2026-02-17", "hora": "11:28", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Martes", "hora_num": 11, "asesora": "CAS07 Kelly", "formato": "Ticket formal", "proceso": "12132", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Varios intentos, error en el código que le llega", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R21", "fecha": "2026-02-20", "hora": "16:03", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Viernes", "hora_num": 16, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11364", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Habilitar paso 1", "resumen": "Habilitar paso 1 de actualización de datos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R22", "fecha": "2026-02-23", "hora": "10:47", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 10, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pasarela o medio de pago no disponible", "resumen": "Bancolombia no aparece en PSE (caída de Bancolombia, ~20 h)", "respuesta_visible": "Sí", "respuesta_dev_min": 1, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R23", "fecha": "2026-02-23", "hora": "17:07", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Lunes", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12282", "tipo_proceso": "Matrícula", "categoria": "Proceso bloqueado", "subcategoria": "No deja avanzar de paso", "resumen": "Registró a un hijo; con el segundo sale error", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R24", "fecha": "2026-02-27", "hora": "17:10", "mes": "2026-02", "mes_nombre": "Feb", "dia_semana": "Viernes", "hora_num": 17, "asesora": "CAS02 Daniela", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Renovación", "categoria": "Errores de Sisacad", "subcategoria": "Error 500", "resumen": "Error al abrir procesos de renovación en Sisacad", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R25", "fecha": "2026-03-05", "hora": "09:05", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Jueves", "hora_num": 9, "asesora": "Coordinación (Andrea)", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Pre-ICFES", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Validar pago pre-ICFES hecho por link de Wolkvox", "respuesta_visible": "Sí", "respuesta_dev_min": 43, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R26", "fecha": "2026-03-03", "hora": "07:58", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Martes", "hora_num": 7, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11424", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Habilitar paso 1", "resumen": "Habilitar paso 1 para actualizar datos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R27", "fecha": "2026-03-03", "hora": "14:08", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Martes", "hora_num": 14, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11425", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Habilitar paso 1", "resumen": "Habilitar paso 1 para actualizar datos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R28", "fecha": "2026-03-06", "hora": "07:54", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Viernes", "hora_num": 7, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11420", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Habilitar paso 1", "resumen": "Habilitar paso 1 para cambiar datos del acudiente", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R29", "fecha": "2026-03-13", "hora": "14:26", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Viernes", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Sin dato", "categoria": "Pagos", "subcategoria": "Otro / consulta de pago", "resumen": "Ayuda con un papá que está pagando", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R30", "fecha": "2026-03-17", "hora": "14:51", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Martes", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Mejoras solicitadas", "subcategoria": "Nueva funcionalidad", "resumen": "Agregar documento 'Retiro del SIMAT' (entregado el 20 mar)", "respuesta_visible": "Sí", "respuesta_dev_min": 41, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R31", "fecha": "2026-03-19", "hora": "14:24", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Jueves", "hora_num": 14, "asesora": "CAS07 Kelly", "formato": "Ticket formal", "proceso": "12359", "tipo_proceso": "Matrícula", "categoria": "Solicitudes administrativas", "subcategoria": "Cambio de correo o datos", "resumen": "Enviar ficha a otro correo (el registrado rebota); se resolvió sola", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R32", "fecha": "2026-03-21", "hora": "09:23", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Sábado", "hora_num": 9, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Documentos y carga de archivos", "subcategoria": "Error al ver o subir documentos", "resumen": "Retiro del SIMAT no se visualiza (bug de la función nueva)", "respuesta_visible": "Sí", "respuesta_dev_min": 4693, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R33", "fecha": "2026-03-21", "hora": "13:11", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Sábado", "hora_num": 13, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12372", "tipo_proceso": "Matrícula", "categoria": "Errores de Sisacad", "subcategoria": "Error 500", "resumen": "Error 500 al enviar el contrato", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R34", "fecha": "2026-03-25", "hora": "15:26", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Miércoles", "hora_num": 15, "asesora": "CAS03 Marisela", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Correo o token no llega", "resumen": "Reenviar sobres al nuevo correo de la acudiente", "respuesta_visible": "Sí", "respuesta_dev_min": 48, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R35", "fecha": "2026-03-27", "hora": "08:49", "mes": "2026-03", "mes_nombre": "Mar", "dia_semana": "Viernes", "hora_num": 8, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Mejoras solicitadas", "subcategoria": "Nueva funcionalidad", "resumen": "Subir límite de 2 MB para apostillas (resuelto el 15 abr)", "respuesta_visible": "Sí", "respuesta_dev_min": 27356, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R36", "fecha": "2026-04-06", "hora": "10:23", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Lunes", "hora_num": 10, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11337", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Correo o token no llega", "resumen": "Corregir correo en Signio; el token no llega", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R37", "fecha": "2026-04-06", "hora": "15:37", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Lunes", "hora_num": 15, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11209", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Error al generar o abrir documentos", "resumen": "Error al entrar al link (3 procesos: 11209, 11241, 11238)", "respuesta_visible": "Sí", "respuesta_dev_min": 6, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R38", "fecha": "2026-04-07", "hora": "10:51", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Martes", "hora_num": 10, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "6240", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Acceso o contraseña", "resumen": "No llega el correo para entrar a MIA", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R39", "fecha": "2026-04-08", "hora": "17:29", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Miércoles", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12408", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago en proceso equivocado", "resumen": "Links creados en el proceso equivocado; pedir anular pago (12408/12410)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R40", "fecha": "2026-04-10", "hora": "15:32", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Viernes", "hora_num": 15, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12404", "tipo_proceso": "Matrícula", "categoria": "Documentos y carga de archivos", "subcategoria": "Error al ver o subir documentos", "resumen": "Mensaje de error al subir documentos de matrícula", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R41", "fecha": "2026-04-13", "hora": "16:14", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Lunes", "hora_num": 16, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Generar link o cambiar estado", "resumen": "Generar link de renovación", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R42", "fecha": "2026-04-14", "hora": "09:31", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Martes", "hora_num": 9, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11418", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Correo o token no llega", "resumen": "El token no le llega al acudiente", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R43", "fecha": "2026-04-15", "hora": "08:27", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Miércoles", "hora_num": 8, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Documentos y carga de archivos", "subcategoria": "Error al ver o subir documentos", "resumen": "No se puede subir un documento faltante a una matrícula ya validada", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R44", "fecha": "2026-04-15", "hora": "14:13", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Miércoles", "hora_num": 14, "asesora": "CAS07 Kelly", "formato": "Ticket formal", "proceso": "12404", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Datos no coinciden", "resumen": "Ficha del acudiente: datos no coinciden (resuelto el 21 abr)", "respuesta_visible": "Sí", "respuesta_dev_min": 8757, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R45", "fecha": "2026-04-15", "hora": "16:29", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Miércoles", "hora_num": 16, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "No puede pagar la mensualidad", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R46", "fecha": "2026-04-17", "hora": "12:15", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Viernes", "hora_num": 12, "asesora": "CAS08 Yibi", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Acceso o contraseña", "resumen": "MIA se queda en blanco; lleva días sin poder entrar", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R47", "fecha": "2026-04-22", "hora": "13:40", "mes": "2026-04", "mes_nombre": "Abr", "dia_semana": "Miércoles", "hora_num": 13, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12417", "tipo_proceso": "Matrícula", "categoria": "Errores de Sisacad", "subcategoria": "Error 500", "resumen": "Error 500 al reenviar el proceso de matrícula", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R48", "fecha": "2026-05-08", "hora": "16:43", "mes": "2026-05", "mes_nombre": "May", "dia_semana": "Viernes", "hora_num": 16, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12433", "tipo_proceso": "Matrícula", "categoria": "Errores de Sisacad", "subcategoria": "Error 500", "resumen": "Error 500 al subir documentos (funcionó al reintentar 3 días después)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R49", "fecha": "2026-05-27", "hora": "15:02", "mes": "2026-05", "mes_nombre": "May", "dia_semana": "Miércoles", "hora_num": 15, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "10156", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Cambio de correo o datos", "resumen": "Cambiar correo y nombre del acudiente antes de firmar", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R50", "fecha": "2026-05-28", "hora": "09:51", "mes": "2026-05", "mes_nombre": "May", "dia_semana": "Jueves", "hora_num": 9, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "6395", "tipo_proceso": "Renovación", "categoria": "Solicitudes administrativas", "subcategoria": "Habilitar paso 1", "resumen": "Habilitar paso 1 – actualizar datos del estudiante", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R51", "fecha": "2026-05-29", "hora": "12:18", "mes": "2026-05", "mes_nombre": "May", "dia_semana": "Viernes", "hora_num": 12, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "12464", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Error al crear link de pago", "resumen": "Error 500 al crear link de pago con descuento", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R52", "fecha": "2026-06-18", "hora": "11:50", "mes": "2026-06", "mes_nombre": "Jun", "dia_semana": "Jueves", "hora_num": 11, "asesora": "CAS02 Daniela", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Sin dato", "categoria": "Pagos", "subcategoria": "Pasarela o medio de pago no disponible", "resumen": "¿Falla la pasarela? Bancolombia y Nequi (el usuario no terminó el PSE)", "respuesta_visible": "Sí", "respuesta_dev_min": 29, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R53", "fecha": "2026-06-23", "hora": "13:30", "mes": "2026-06", "mes_nombre": "Jun", "dia_semana": "Martes", "hora_num": 13, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11546", "tipo_proceso": "Renovación", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago rechazado con Bancolombia PSE", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R54", "fecha": "2026-06-24", "hora": "12:07", "mes": "2026-06", "mes_nombre": "Jun", "dia_semana": "Miércoles", "hora_num": 12, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "12485", "tipo_proceso": "Matrícula", "categoria": "Proceso bloqueado", "subcategoria": "No deja avanzar de paso", "resumen": "Sale error y no deja avanzar", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R55", "fecha": "2026-07-08", "hora": "14:20", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Miércoles", "hora_num": 14, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Referidos", "categoria": "Solicitudes administrativas", "subcategoria": "Generar link o cambiar estado", "resumen": "Registrar a un egresado para participar en referidos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R56", "fecha": "2026-07-10", "hora": "14:12", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Viernes", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12447", "tipo_proceso": "Matrícula", "categoria": "Solicitudes administrativas", "subcategoria": "Generar link o cambiar estado", "resumen": "Pasar la matrícula a 'por validar'", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R57", "fecha": "2026-07-10", "hora": "16:01", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Viernes", "hora_num": 16, "asesora": "CAS07 Kelly", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago de cuota rechazado desde el lunes", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R58", "fecha": "2026-07-14", "hora": "10:05", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Martes", "hora_num": 10, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Acceso o contraseña", "resumen": "Dos acudientes no pueden entrar con sus datos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R59", "fecha": "2026-07-14", "hora": "17:37", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Martes", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Acceso o contraseña", "resumen": "No llega el correo de 'olvidé mi contraseña'", "respuesta_visible": "Sí", "respuesta_dev_min": 2, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R60", "fecha": "2026-07-16", "hora": "09:29", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Jueves", "hora_num": 9, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago rechazado", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R61", "fecha": "2026-07-16", "hora": "09:38", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Jueves", "hora_num": 9, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Acceso o contraseña", "resumen": "Mismo estudiante del 14 jul: sigue sin llegar el correo", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R62", "fecha": "2026-07-17", "hora": "14:08", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Viernes", "hora_num": 14, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11509", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Firmado en Signio, pendiente en Sisacad", "resumen": "Documentos firmados pero siguen como pendientes", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R63", "fecha": "2026-07-21", "hora": "09:17", "mes": "2026-07", "mes_nombre": "Jul", "dia_semana": "Martes", "hora_num": 9, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11488", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Error al generar o abrir documentos", "resumen": "Error al enviar documentos a firmar en el paso 3", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R64", "fecha": "2026-08-24", "hora": "09:06", "mes": "2026-08", "mes_nombre": "Ago", "dia_semana": "Lunes", "hora_num": 9, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "11566", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Documento extranjero o con cero inicial", "resumen": "Documento de Ecuador que empieza en 0; error en paso 3 (también 11534)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R65", "fecha": "2026-08-31", "hora": "16:01", "mes": "2026-08", "mes_nombre": "Ago", "dia_semana": "Lunes", "hora_num": 16, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Cartera o carnet", "resumen": "No deja descargar el carnet: dice que hay deuda, pero está al día", "respuesta_visible": "Sí", "respuesta_dev_min": 53, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R66", "fecha": "2026-08-31", "hora": "17:08", "mes": "2026-08", "mes_nombre": "Ago", "dia_semana": "Lunes", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Consulta de funcionamiento", "resumen": "¿MIA solo deja actualizar el correo del acudiente?", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R67", "fecha": "2026-09-02", "hora": "15:30", "mes": "2026-09", "mes_nombre": "Sep", "dia_semana": "Miércoles", "hora_num": 15, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12537", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Error al generar o abrir documentos", "resumen": "Error al firmar la carta de compromiso", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R68", "fecha": "2026-09-11", "hora": "13:49", "mes": "2026-09", "mes_nombre": "Sep", "dia_semana": "Viernes", "hora_num": 13, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Error al pagar; siempre lo había hecho igual", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R69", "fecha": "2026-09-24", "hora": "16:34", "mes": "2026-09", "mes_nombre": "Sep", "dia_semana": "Jueves", "hora_num": 16, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12525", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Firmado en Signio, pendiente en Sisacad", "resumen": "Paso 7 dice que faltan firmas, pero ya están todas", "respuesta_visible": "Sí", "respuesta_dev_min": 174, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R70", "fecha": "2026-10-07", "hora": "14:24", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Miércoles", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Referidos", "categoria": "Otros", "subcategoria": "Referidos", "resumen": "Error al registrar a alguien en referidos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R71", "fecha": "2026-10-22", "hora": "16:20", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Jueves", "hora_num": 16, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12552", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago por link rechazado", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R72", "fecha": "2026-10-22", "hora": "17:29", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Jueves", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Error al crear link de pago", "resumen": "Error 500 al generar link de pago (actualización de Sisacad)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R73", "fecha": "2026-10-23", "hora": "08:11", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Viernes", "hora_num": 8, "asesora": "CAS02 Daniela", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Pagos", "subcategoria": "Pasarela o medio de pago no disponible", "resumen": "En la página sale 'estudiante no encontrado' durante la actualización", "respuesta_visible": "Sí", "respuesta_dev_min": 6, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R74", "fecha": "2026-10-23", "hora": "11:18", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Viernes", "hora_num": 11, "asesora": "CAS04 Silvia", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Sin dato", "categoria": "Pagos", "subcategoria": "Error al crear link de pago", "resumen": "Error al dar clic en 'crear link'", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R75", "fecha": "2026-10-23", "hora": "12:15", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Viernes", "hora_num": 12, "asesora": "CAS01 Melissa", "formato": "Ticket formal", "proceso": "12558", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Firmado en Signio, pendiente en Sisacad", "resumen": "Todo firmado en Sisacad pero no deja finalizar el paso 7", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R76", "fecha": "2026-10-27", "hora": "14:32", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Martes", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Link de pago pagado que no se adjuntó al proceso", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R77", "fecha": "2026-10-30", "hora": "17:44", "mes": "2026-10", "mes_nombre": "Oct", "dia_semana": "Viernes", "hora_num": 17, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "12616", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Franquicia no permitida (American Express)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R78", "fecha": "2026-11-04", "hora": "09:50", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Miércoles", "hora_num": 9, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago de derechos de grado rechazado (error en la app del banco)", "respuesta_visible": "Sí", "respuesta_dev_min": 109, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R79", "fecha": "2026-11-10", "hora": "08:24", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Martes", "hora_num": 8, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "", "tipo_proceso": "Estudiante activo", "categoria": "Plataforma MIA", "subcategoria": "Acceso o contraseña", "resumen": "No deja ingresar ni avanzar en MIA, en ningún dispositivo", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R80", "fecha": "2026-11-12", "hora": "17:27", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Jueves", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pasarela o medio de pago no disponible", "resumen": "Solo deja pagar con tarjeta de crédito", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R81", "fecha": "2026-11-25", "hora": "09:13", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Miércoles", "hora_num": 9, "asesora": "CAS02 Daniela", "formato": "Ticket formal", "proceso": "11604", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Documento extranjero o con cero inicial", "resumen": "No avanza; el número de documento empieza en 0", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R82", "fecha": "2026-11-25", "hora": "17:12", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Miércoles", "hora_num": 17, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Matrícula", "categoria": "Errores de Sisacad", "subcategoria": "Caída o mantenimiento", "resumen": "Sisacad en mantenimiento en horario laboral (17:12–20:29)", "respuesta_visible": "Sí", "respuesta_dev_min": 1, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R83", "fecha": "2026-11-26", "hora": "13:22", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Jueves", "hora_num": 13, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "12671", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Pagó pero no aparece en Sisacad", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R84", "fecha": "2026-11-26", "hora": "19:00", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Jueves", "hora_num": 19, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12693", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "3 pagos, solo 2 registrados en los procesos", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R85", "fecha": "2026-11-27", "hora": "14:16", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Viernes", "hora_num": 14, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12696", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Soporte de pago en dólares no cargó", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R86", "fecha": "2026-11-30", "hora": "08:36", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Lunes", "hora_num": 8, "asesora": "CAS08 Yibi", "formato": "Mensaje informal", "proceso": "12698", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Error al crear link de pago", "resumen": "No deja crear link de pago (pasarela intermitente)", "respuesta_visible": "Sí", "respuesta_dev_min": 23, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R87", "fecha": "2026-11-30", "hora": "08:56", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Lunes", "hora_num": 8, "asesora": "CAS02 Daniela", "formato": "Mensaje informal", "proceso": "", "tipo_proceso": "Sin dato", "categoria": "Pagos", "subcategoria": "Error al crear link de pago", "resumen": "Tampoco puede crear link de pago", "respuesta_visible": "Sí", "respuesta_dev_min": 3, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R88", "fecha": "2026-11-30", "hora": "15:13", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Lunes", "hora_num": 15, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "11770", "tipo_proceso": "Renovación", "categoria": "Firma de documentos (Signio)", "subcategoria": "Firmado en Signio, pendiente en Sisacad", "resumen": "Carta firmada pero no deja pasar al paso 5", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R89", "fecha": "2026-11-30", "hora": "15:36", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Lunes", "hora_num": 15, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12675", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Pagaron pero el pago no se adjuntó al proceso", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 1}, {"id": "R90", "fecha": "2026-11-30", "hora": "15:46", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Lunes", "hora_num": 15, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "11764", "tipo_proceso": "Renovación", "categoria": "Pagos", "subcategoria": "Error al crear link de pago", "resumen": "Error al generar link de pago desde las 3 p. m.", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R91", "fecha": "2026-11-30", "hora": "16:13", "mes": "2026-11", "mes_nombre": "Nov", "dia_semana": "Lunes", "hora_num": 16, "asesora": "CAS08 Yibi", "formato": "Ticket formal", "proceso": "12604", "tipo_proceso": "Matrícula", "categoria": "Firma de documentos (Signio)", "subcategoria": "Firmado en Signio, pendiente en Sisacad", "resumen": "Firmado en Signio, pendiente en Sisacad", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}, {"id": "R92", "fecha": "2026-12-01", "hora": "08:09", "mes": "2026-12", "mes_nombre": "Dic", "dia_semana": "Martes", "hora_num": 8, "asesora": "CAS01 Melissa", "formato": "Mensaje informal", "proceso": "12674", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Pago no adjuntado; 2 links de $1.478.000 (¿doble pago?)", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 2}, {"id": "R93", "fecha": "2026-12-01", "hora": "11:59", "mes": "2026-12", "mes_nombre": "Dic", "dia_semana": "Martes", "hora_num": 11, "asesora": "CAS08 Yibi", "formato": "Mensaje informal", "proceso": "12557", "tipo_proceso": "Matrícula", "categoria": "Pagos", "subcategoria": "Pago no registrado o por validar", "resumen": "Verificar si el pago ingresó", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "Sí", "reiteraciones": 0}, {"id": "R94", "fecha": "2026-12-07", "hora": "14:07", "mes": "2026-12", "mes_nombre": "Dic", "dia_semana": "Lunes", "hora_num": 14, "asesora": "CAS04 Silvia", "formato": "Ticket formal", "proceso": "11879", "tipo_proceso": "Renovación", "categoria": "Pagos", "subcategoria": "Pago rechazado", "resumen": "Pago rechazado, piden el motivo", "respuesta_visible": "No", "respuesta_dev_min": null, "escalado_coordinacion": "No", "reiteraciones": 0}], "reiteraciones": [{"fecha": "2026-02-02", "hora": "11:12", "asesora": "CAS06 Camilo", "caso": "R02"}, {"fecha": "2026-02-02", "hora": "13:28", "asesora": "CAS01 Melissa", "caso": "R04"}, {"fecha": "2026-03-24", "hora": "08:57", "asesora": "CAS01 Melissa", "caso": "R33"}, {"fecha": "2026-04-15", "hora": "08:42", "asesora": "CAS07 Kelly", "caso": "R35"}, {"fecha": "2026-04-21", "hora": "15:59", "asesora": "CAS07 Kelly", "caso": "R44"}, {"fecha": "2026-05-11", "hora": "13:05", "asesora": "CAS01 Melissa", "caso": "R48"}, {"fecha": "2026-11-30", "hora": "14:30", "asesora": "CAS08 Yibi", "caso": "R86"}, {"fecha": "2026-12-01", "hora": "09:26", "asesora": "CAS01 Melissa", "caso": "R92"}, {"fecha": "2026-12-02", "hora": "14:43", "asesora": "CAS01 Melissa", "caso": "R89"}, {"fecha": "2026-12-02", "hora": "15:44", "asesora": "CAS01 Melissa", "caso": "R92"}], "incidentes": [{"orden": 1, "inicio": "2026-02-02 11:11", "fin": "2026-02-02 15:25", "duracion": "4 h 14 min", "incidente": "Links de matrícula Wolkvox → Sisacad no se envían", "origen": "Interno: lanzamiento de la integración de referidos el mismo día", "reportes": 6, "impacto": "4 asesoras sin poder enviar links; leads duplicados a nombre de otro asesor"}, {"orden": 2, "inicio": "2026-02-23 10:47", "fin": "2026-02-24 06:52", "duracion": "unas 20 h", "incidente": "Bancolombia no disponible en PSE", "origen": "Externo: caída de Bancolombia", "reportes": 1, "impacto": "Pagos de matrícula represados hasta el día siguiente"}, {"orden": 3, "inicio": "2026-10-22 17:29", "fin": "2026-10-23", "duracion": "cerca de 1 día, intermitente", "incidente": "Actualización de Sisacad: error 500 al crear links de pago y 'estudiante no encontrado'", "origen": "Interno: actualización de Sisacad", "reportes": 3, "impacto": "Intermitencia en el registro de pagos (confirmado por desarrollo)"}, {"orden": 4, "inicio": "2026-11-25 17:12", "fin": "2026-11-25 20:29", "duracion": "3 h 17 min", "incidente": "Sisacad en modo mantenimiento (backup) en horario laboral", "origen": "Interno: mantenimiento iniciado a las 17:13", "reportes": 1, "impacto": "Familias atendidas reprogramadas para el día siguiente"}, {"orden": 5, "inicio": "2026-11-26 13:22", "fin": "abierto", "duracion": "en curso", "incidente": "Pagos que no se asocian al proceso + pasarela intermitente al crear links", "origen": "Por confirmar (empieza el día después del mantenimiento)", "reportes": 9, "impacto": "6 pagos sin asociar, posible doble pago en 12674, links de pago fallando el 30 nov"}]}</script>
+<script>
+{
+  // Reemplazo mínimo del motor del tablero: datos fijos, cálculos y dibujos
+  const RAW = JSON.parse(document.getElementById('sk-data').textContent);
+  const calcs = {}, draws = [], cache = {};
+  let params = {};
+  window.dash = {
+    colors: ['var(--c0)', 'var(--c1)', 'var(--c2)'],
+    calc(id, o) { calcs[id] = o; },
+    draw(name, fn) { draws.push([name, fn]); },
+    data(id) {
+      if (RAW[id]) return { status: 'ok', data: RAW[id] };
+      if (calcs[id]) {
+        if (!cache[id]) cache[id] = calcs[id].fn(...calcs[id].inputs.map((i) => window.dash.data(i).data));
+        return { status: 'ok', data: cache[id] };
+      }
+      return { status: 'missing', data: [] };
+    },
+    params: () => params,
+    setParams(p) {
+      params = { ...params, ...p };
+      Object.keys(params).forEach((k) => { if (params[k] == null) delete params[k]; });
+      window.skRender();
+    },
+  };
+  window.skRender = () => {
+    draws.forEach(([name, fn]) => document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      try { fn(el); } catch (e) { console.error(name, e); }
+    }));
+  };
+}
+</script>
+<script>
+(function () {
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const CORTO = {
+    'Firma de documentos (Signio)': 'Firma (Signio)',
+    'Links de matrícula (Wolkvox)': 'Links Wolkvox',
+    'Documentos y carga de archivos': 'Documentos',
+    'Solicitudes administrativas': 'Solicitudes admin.',
+    'Errores de Sisacad': 'Errores Sisacad',
+    'Mejoras solicitadas': 'Mejoras',
+  };
+  const SK = window.SK = {
+    MESES,
+    grupo: (cat) => (cat === 'Pagos' ? 0 : cat === 'Firma de documentos (Signio)' ? 1 : 2),
+    color: (cat) => dash.colors[SK.grupo(cat)],
+    corto: (cat, narrow) => (narrow ? CORTO[cat] || cat : cat),
+    fecha: (f) => { const p = String(f).split('-'); return `${+p[2]} ${MESES[+p[1] - 1]}`; },
+    dt: (f, h) => { const p = String(f).split('-').map(Number); const t = String(h || '12:00').split(':').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], t[0], t[1])); },
+    dur: (v) => (v == null ? 'No' : v < 60 ? `${v} min` : v < 1440 ? `${(v / 60).toFixed(1).replace('.', ',')} h` : `${Math.round(v / 1440)} días`),
+    status: (...ids) => {
+      const s = ids.map((id) => dash.data(id).status);
+      if (s.every((x) => x === 'ok')) return 'ok';
+      if (s.includes('error')) return 'error';
+      if (s.includes('loading')) return 'loading';
+      return s.find((x) => x !== 'ok');
+    },
+    placeholder: (el, st) => {
+      el.replaceChildren();
+      if (st === 'loading') { el.classList.add('dash-skeleton'); return; }
+      el.classList.remove('dash-skeleton');
+      const p = document.createElement('p');
+      p.className = 'sk-empty';
+      p.textContent = st === 'error' ? 'No se pudieron cargar los datos de esta sección.' : '—';
+      el.appendChild(p);
+    },
+    tip: (el) => {
+      const box = document.createElement('div');
+      box.className = 'sk-tip';
+      box.hidden = true;
+      el.appendChild(box);
+      return {
+        show(event, title, lines) {
+          box.replaceChildren();
+          const b = document.createElement('b'); b.textContent = title; box.appendChild(b);
+          (lines || []).forEach((t) => { if (!t) return; const s = document.createElement('span'); s.textContent = t; box.appendChild(s); });
+          box.hidden = false;
+          const r = el.getBoundingClientRect();
+          const x = event.clientX - r.left, y = event.clientY - r.top;
+          const w = box.offsetWidth, h = box.offsetHeight;
+          box.style.left = `${Math.max(0, Math.min(x + 12, el.clientWidth - w))}px`;
+          box.style.top = `${y - h - 10 < 0 ? y + 14 : y - h - 10}px`;
+        },
+        hide() { box.hidden = true; },
+      };
+    },
+    // Barras horizontales con la etiqueta encima de cada barra (se lee bien en pantallas angostas)
+    hbars: (el, rows, opt) => {
+      el.replaceChildren();
+      el.classList.remove('dash-skeleton');
+      const W = el.clientWidth, narrow = W < 460;
+      const rowH = 36, H = rows.length * rowH + 4;
+      const tip = SK.tip(el);
+      const svg = d3.select(el).insert('svg', ':first-child').attr('width', W).attr('height', H)
+        .attr('role', 'img').attr('aria-label', opt.aria);
+      const valW = 70;
+      const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => opt.total(r)) || 1]).range([0, Math.max(20, W - valW)]);
+      const g = svg.selectAll('g.row').data(rows).join('g').attr('class', 'row' + (opt.click ? ' sk-click' : ''))
+        .attr('transform', (r, i) => `translate(0,${i * rowH})`);
+      g.append('text').attr('x', 0).attr('y', 12).attr('class', 'sk-strong').text((r) => opt.label(r, narrow));
+      opt.parts.forEach((part) => {
+        g.append('rect').attr('y', 18).attr('height', 12).attr('rx', 2)
+          .attr('x', (r) => x(part.start ? part.start(r) : 0))
+          .attr('width', (r) => Math.max(0, x(part.value(r)) - (part.value(r) > 0 ? 0 : 0)))
+          .style('fill', (r) => part.color(r));
+      });
+      g.append('text').attr('y', 28).attr('x', (r) => x(opt.total(r)) + 6).text((r) => opt.valueText(r));
+      g.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+        .on('pointermove', (ev, r) => tip.show(ev, opt.tipTitle(r), opt.tipLines(r)))
+        .on('pointerleave', () => tip.hide())
+        .on('click', (ev, r) => { if (opt.click) opt.click(r); });
+    },
+  };
+
+  dash.calc('kpis', {
+    inputs: ['reportes', 'reiteraciones'],
+    title: 'Indicadores generales',
+    description: 'Totales del periodo: reportes, pagos, respuestas visibles, escalamientos, reiteraciones y últimas dos semanas (desde el 23 nov).',
+    fn: (reportes, reiteraciones) => {
+      const n = reportes.length;
+      const pagos = reportes.filter((r) => r.categoria === 'Pagos').length;
+      const resp = reportes.map((r) => r.respuesta_dev_min).filter((v) => v != null).map(Number).sort((a, b) => a - b);
+      const m = resp.length;
+      const mediana = m ? (m % 2 ? resp[(m - 1) / 2] : (resp[m / 2 - 1] + resp[m / 2]) / 2) : null;
+      const recientes = reportes.filter((r) => r.fecha >= '2026-11-23');
+      const formales = reportes.filter((r) => r.formato === 'Ticket formal');
+      return [{
+        total: n,
+        pagos,
+        pct_pagos: Math.round((100 * pagos) / n),
+        con_respuesta: m,
+        pct_respuesta: Math.round((100 * m) / n),
+        mediana_respuesta_min: mediana,
+        mas_de_un_dia: resp.filter((v) => v >= 1440).length,
+        escalados: reportes.filter((r) => r.escalado_coordinacion === 'Sí').length,
+        reiteraciones: reiteraciones.length,
+        formales: formales.length,
+        pct_formales: Math.round((100 * formales.length) / n),
+        formales_sin_proceso: formales.filter((r) => !r.proceso).length,
+        recientes_total: recientes.length,
+        recientes_pagos: recientes.filter((r) => r.categoria === 'Pagos').length,
+        recientes_sin_respuesta: recientes.filter((r) => r.respuesta_visible === 'No').length,
+        no_registrado_recientes: reportes.filter((r) => r.subcategoria === 'Pago no registrado o por validar' && r.fecha >= '2026-11-26').length,
+        despues_17: reportes.filter((r) => Number(r.hora_num) >= 17).length,
+      }];
+    },
+  });
+
+  dash.calc('por_categoria', {
+    inputs: ['reportes'],
+    title: 'Reportes por categoría',
+    description: 'Reportes de cada categoría y su porcentaje del total, de mayor a menor.',
+    fn: (reportes) => {
+      const n = reportes.length;
+      return d3.rollups(reportes, (v) => v.length, (r) => r.categoria)
+        .map(([categoria, c]) => ({ categoria, reportes: c, pct: Math.round((100 * c) / n) }))
+        .sort((a, b) => b.reportes - a.reportes || a.categoria.localeCompare(b.categoria));
+    },
+  });
+
+  dash.calc('por_subcategoria', {
+    inputs: ['reportes'],
+    title: 'Problemas más repetidos',
+    description: 'Reportes por tipo de problema (subcategoría), de mayor a menor.',
+    fn: (reportes) => d3.rollups(reportes, (v) => v.length, (r) => r.subcategoria)
+      .map(([subcategoria, c]) => ({ subcategoria, categoria: reportes.find((r) => r.subcategoria === subcategoria).categoria, reportes: c }))
+      .sort((a, b) => b.reportes - a.reportes || a.subcategoria.localeCompare(b.subcategoria)),
+  });
+
+  dash.calc('por_mes', {
+    inputs: ['reportes'],
+    title: 'Reportes por mes',
+    description: 'Reportes de cada mes, separados en pagos, firma en Signio y el resto.',
+    fn: (reportes) => {
+      const meses = Array.from(new Set(reportes.map((r) => r.mes))).sort();
+      return meses.map((mes) => {
+        const v = reportes.filter((r) => r.mes === mes);
+        const pagos = v.filter((r) => r.categoria === 'Pagos').length;
+        const firma = v.filter((r) => r.categoria === 'Firma de documentos (Signio)').length;
+        return { mes, mes_nombre: v[0].mes_nombre, pagos, firma, otras: v.length - pagos - firma, total: v.length };
+      });
+    },
+  });
+
+  dash.calc('por_hora', {
+    inputs: ['reportes'],
+    title: 'Reportes por hora del día',
+    description: 'Reportes según la hora en que llegaron al grupo.',
+    fn: (reportes) => {
+      const horas = reportes.map((r) => Number(r.hora_num));
+      const out = [];
+      for (let h = d3.min(horas); h <= d3.max(horas); h++) out.push({ hora: h, reportes: horas.filter((x) => x === h).length });
+      return out;
+    },
+  });
+
+  dash.calc('por_asesora', {
+    inputs: ['reportes'],
+    title: 'Reportes por asesora',
+    description: 'Reportes de cada persona, separados en tickets formales y mensajes informales.',
+    fn: (reportes) => d3.rollups(reportes, (v) => v, (r) => r.asesora)
+      .map(([asesora, v]) => {
+        const formales = v.filter((r) => r.formato === 'Ticket formal').length;
+        return { asesora, reportes: v.length, formales, informales: v.length - formales };
+      })
+      .sort((a, b) => b.reportes - a.reportes || a.asesora.localeCompare(b.asesora)),
+  });
+
+  document.querySelectorAll('.sk-sw[data-c]').forEach((el) => { el.style.background = dash.colors[+el.dataset.c]; });
+  document.querySelectorAll('.sk-sw-late').forEach((el) => { el.style.background = 'var(--cds-chart-status-critical)'; });
+})();
+</script>
+<script>
+(function () {
+  const SK = window.SK;
+
+  // Un número o palabra suelta que sale de una fila de un dataset o cálculo
+  dash.draw('val', (el) => {
+    const d = dash.data(el.dataset.source);
+    if (d.status !== 'ok' || !Array.isArray(d.data)) {
+      el.textContent = '—';
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      return;
+    }
+    let row;
+    if (el.dataset.where) {
+      const pairs = el.dataset.where.split('&').map((p) => { const i = p.indexOf('='); return [decodeURIComponent(p.slice(0, i)), decodeURIComponent(p.slice(i + 1))]; });
+      row = d.data.find((r) => pairs.every(([k, v]) => String(r[k]) === v));
+    } else {
+      row = d.data[+(el.dataset.row || 0)];
+    }
+    const v = row ? row[el.dataset.field] : null;
+    const f = el.dataset.fmt;
+    el.textContent = v == null ? '—' : f === 'pct' ? `${v} %` : f === 'min' ? `${v} min` : String(v);
+    el.classList.remove('dash-skeleton');
+  });
+
+  dash.draw('cat_chart', (el) => {
+    const d = dash.data('por_categoria');
+    if (d.status !== 'ok') return SK.placeholder(el, d.status);
+    SK.hbars(el, d.data, {
+      aria: 'Barras horizontales con el número de reportes de cada categoría',
+      label: (r, narrow) => SK.corto(r.categoria, narrow),
+      total: (r) => r.reportes,
+      parts: [{ value: (r) => r.reportes, color: (r) => SK.color(r.categoria) }],
+      valueText: (r) => `${r.reportes} · ${r.pct} %`,
+      tipTitle: (r) => r.categoria,
+      tipLines: (r) => [`${r.reportes} reportes (${r.pct} % del total)`, 'Toca para ver estos reportes en la tabla'],
+      click: (r) => {
+        dash.setParams({ cat: r.categoria });
+        const t = document.getElementById('todos');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      },
+    });
+  });
+
+  dash.draw('sub_chart', (el) => {
+    const d = dash.data('por_subcategoria');
+    if (d.status !== 'ok') return SK.placeholder(el, d.status);
+    SK.hbars(el, d.data.slice(0, 12), {
+      aria: 'Barras horizontales con los 12 tipos de problema más reportados',
+      label: (r) => r.subcategoria,
+      total: (r) => r.reportes,
+      parts: [{ value: (r) => r.reportes, color: (r) => SK.color(r.categoria) }],
+      valueText: (r) => String(r.reportes),
+      tipTitle: (r) => r.subcategoria,
+      tipLines: (r) => [`${r.reportes} reportes`, `Categoría: ${r.categoria}`],
+    });
+  });
+
+  dash.draw('timeline', (el) => {
+    const st = SK.status('reportes', 'incidentes', 'por_categoria');
+    if (st !== 'ok') return SK.placeholder(el, st);
+    el.replaceChildren();
+    el.classList.remove('dash-skeleton');
+    const rows = dash.data('reportes').data;
+    const incs = dash.data('incidentes').data;
+    const cats = dash.data('por_categoria').data.map((r) => r.categoria);
+    const W = el.clientWidth, narrow = W < 620;
+    const bandH = narrow ? 28 : 32, top = 22, bottom = 26;
+    const H = top + cats.length * bandH + bottom;
+    const tip = SK.tip(el);
+    const svg = d3.select(el).insert('svg', ':first-child').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Línea de tiempo: cada reporte como un punto, por categoría, de febrero a diciembre de 2026');
+    const lab = svg.append('g').selectAll('text').data(cats).join('text')
+      .attr('class', 'sk-strong').attr('dy', '0.35em').attr('text-anchor', 'end')
+      .text((c) => SK.corto(c, narrow));
+    const left = Math.min(W * 0.42, (d3.max(lab.nodes(), (n) => n.getComputedTextLength()) || 80) + 12);
+    const y = d3.scaleBand().domain(cats).range([top, top + cats.length * bandH]);
+    lab.attr('x', left - 10).attr('y', (c) => y(c) + bandH / 2);
+    const x = d3.scaleUtc().domain([Date.UTC(2026, 1, 1), Date.UTC(2026, 11, 9)]).range([left, W - 10]);
+    svg.append('g').selectAll('line').data(cats).join('line')
+      .attr('x1', left).attr('x2', W - 10).attr('y1', (c) => y(c) + bandH / 2).attr('y2', (c) => y(c) + bandH / 2)
+      .style('stroke', 'var(--cds-chart-grid)');
+    const ax = svg.append('g').attr('transform', `translate(0,${top + cats.length * bandH + 4})`)
+      .call(d3.axisBottom(x).ticks(d3.utcMonth.every(narrow ? 2 : 1)).tickFormat((t) => SK.MESES[t.getUTCMonth()]).tickSizeOuter(0));
+    ax.select('.domain').remove();
+    // Incidentes
+    const ig = svg.append('g').selectAll('g').data(incs).join('g')
+      .attr('transform', (r) => `translate(${x(SK.dt(r.inicio.slice(0, 10), r.inicio.slice(11, 16)))},0)`);
+    ig.append('line').attr('y1', top - 6).attr('y2', top + cats.length * bandH)
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    ig.append('text').attr('y', top - 10).attr('text-anchor', 'middle').text((r) => r.orden);
+    ig.append('rect').attr('x', -8).attr('y', 0).attr('width', 16).attr('height', top).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, `Incidente ${r.orden}: ${r.incidente}`, [`Inicio: ${SK.fecha(r.inicio.slice(0, 10))}, ${r.inicio.slice(11, 16)}`, `Duración: ${r.duracion}`]))
+      .on('pointerleave', () => tip.hide());
+    // Puntos: los del mismo día y categoría se reparten en vertical
+    const groups = d3.group(rows, (r) => `${r.categoria}|${r.fecha}`);
+    const pos = new Map();
+    groups.forEach((v) => v.forEach((r, i) => pos.set(r.id, (i - (v.length - 1) / 2) * Math.min(6, (bandH - 10) / Math.max(1, v.length - 1)))));
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(SK.dt(r.fecha, r.hora)))
+      .attr('cy', (r) => y(r.categoria) + bandH / 2 + pos.get(r.id))
+      .attr('r', narrow ? 3.5 : 4.5)
+      .style('fill', (r) => SK.color(r.categoria)).style('fill-opacity', 0.85)
+      .style('stroke', 'var(--color-panel)').style('stroke-width', 1)
+      .on('pointermove', (ev, r) => tip.show(ev, `${SK.fecha(r.fecha)}, ${r.hora} · ${r.subcategoria}`, [r.resumen, r.proceso ? `Proceso ${r.proceso}` : '', r.asesora]))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('mes_chart', (el) => {
+    const d = dash.data('por_mes');
+    if (d.status !== 'ok') return SK.placeholder(el, d.status);
+    el.replaceChildren();
+    el.classList.remove('dash-skeleton');
+    const rows = d.data, W = el.clientWidth, H = 240, top = 18, bottom = 22;
+    const tip = SK.tip(el);
+    const svg = d3.select(el).insert('svg', ':first-child').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Barras apiladas de reportes por mes: pagos, firma en Signio y otras categorías');
+    const x = d3.scaleBand().domain(rows.map((r) => r.mes)).range([0, W]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).range([H - bottom, top]);
+    const keys = [['pagos', 0], ['firma', 1], ['otras', 2]];
+    const g = svg.selectAll('g.m').data(rows).join('g').attr('class', 'm').attr('transform', (r) => `translate(${x(r.mes)},0)`);
+    keys.forEach(([k, ci], i) => {
+      g.append('rect').attr('width', x.bandwidth())
+        .attr('y', (r) => y(keys.slice(0, i + 1).reduce((s, [kk]) => s + r[kk], 0)))
+        .attr('height', (r) => y(0) - y(r[k]))
+        .style('fill', dash.colors[ci]);
+    });
+    g.append('text').attr('x', x.bandwidth() / 2).attr('y', (r) => y(r.total) - 4).attr('text-anchor', 'middle').attr('class', 'sk-strong').text((r) => r.total);
+    g.append('text').attr('x', x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => r.mes_nombre.toLowerCase());
+    g.append('rect').attr('width', x.bandwidth()).attr('y', 0).attr('height', H).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, `${r.mes_nombre} · ${r.total} reportes`, [`Pagos: ${r.pagos}`, `Firma (Signio): ${r.firma}`, `Otras: ${r.otras}`]))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('hora_chart', (el) => {
+    const d = dash.data('por_hora');
+    if (d.status !== 'ok') return SK.placeholder(el, d.status);
+    el.replaceChildren();
+    el.classList.remove('dash-skeleton');
+    const rows = d.data, W = el.clientWidth, H = 240, top = 18, bottom = 22;
+    const tip = SK.tip(el);
+    const svg = d3.select(el).insert('svg', ':first-child').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Barras de reportes por hora del día, de 7 a 19');
+    const x = d3.scaleBand().domain(rows.map((r) => r.hora)).range([0, W]).padding(0.2);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.reportes) || 1]).range([H - bottom, top]);
+    const g = svg.selectAll('g.h').data(rows).join('g').attr('class', 'h').attr('transform', (r) => `translate(${x(r.hora)},0)`);
+    g.append('rect').attr('width', x.bandwidth()).attr('y', (r) => y(r.reportes)).attr('height', (r) => y(0) - y(r.reportes))
+      .style('fill', (r) => (r.hora >= 17 ? 'var(--cds-chart-status-critical)' : dash.colors[0]));
+    g.append('text').attr('x', x.bandwidth() / 2).attr('y', (r) => y(r.reportes) - 4).attr('text-anchor', 'middle').attr('class', 'sk-strong').text((r) => r.reportes);
+    g.append('text').attr('x', x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => (W < 380 && r.hora % 2 ? '' : r.hora));
+    g.append('rect').attr('width', x.bandwidth()).attr('y', 0).attr('height', H).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, `${r.hora}:00 – ${r.hora}:59`, [`${r.reportes} reportes`]))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('asesora_chart', (el) => {
+    const d = dash.data('por_asesora');
+    if (d.status !== 'ok') return SK.placeholder(el, d.status);
+    SK.hbars(el, d.data, {
+      aria: 'Barras horizontales apiladas: reportes de cada asesora, tickets formales y mensajes informales',
+      label: (r) => r.asesora,
+      total: (r) => r.reportes,
+      parts: [
+        { value: (r) => r.formales, color: () => dash.colors[0] },
+        { start: (r) => r.formales, value: (r) => r.informales, color: () => 'var(--cds-chart-muted)' },
+      ],
+      valueText: (r) => String(r.reportes),
+      tipTitle: (r) => r.asesora,
+      tipLines: (r) => [`${r.reportes} reportes`, `Ticket formal: ${r.formales}`, `Mensaje informal: ${r.informales}`],
+    });
+  });
+
+  function cell(tr, text, cls) {
+    const td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text == null || text === '' ? '—' : String(text);
+    tr.appendChild(td);
+  }
+  function tableState(tb, st, cols) {
+    tb.replaceChildren();
+    if (st === 'loading') return;
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = cols;
+    td.className = 'sk-empty';
+    td.textContent = st === 'error' ? 'No se pudieron cargar los datos de esta tabla.' : 'Sin datos.';
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  }
+
+  dash.draw('abiertos_body', (tb) => {
+    const d = dash.data('reportes');
+    if (d.status !== 'ok') return tableState(tb, d.status, 6);
+    const rows = d.data.filter((r) => r.fecha >= '2026-11-23' && r.respuesta_visible === 'No')
+      .sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      cell(tr, `${SK.fecha(r.fecha)}, ${r.hora}`, 'sk-nw');
+      cell(tr, r.proceso, 'sk-nw');
+      cell(tr, r.categoria);
+      cell(tr, r.resumen, 'sk-wide');
+      cell(tr, r.asesora, 'sk-nw');
+      cell(tr, r.reiteraciones, 'sk-num');
+      return tr;
+    }));
+  });
+
+  dash.draw('inc_body', (tb) => {
+    const d = dash.data('incidentes');
+    if (d.status !== 'ok') return tableState(tb, d.status, 7);
+    const rows = d.data.slice().sort((a, b) => a.orden - b.orden);
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.orden;
+      cell(tr, r.orden, 'sk-num');
+      cell(tr, `${SK.fecha(r.inicio.slice(0, 10))}, ${r.inicio.slice(11, 16)}`, 'sk-nw');
+      cell(tr, r.duracion);
+      cell(tr, r.incidente, 'sk-wide');
+      cell(tr, r.origen);
+      cell(tr, r.reportes, 'sk-num');
+      cell(tr, r.impacto, 'sk-wide');
+      return tr;
+    }));
+  });
+
+  dash.draw('cat_select', (sel) => {
+    const d = dash.data('por_categoria');
+    const cats = d.status === 'ok' ? d.data : [];
+    sel.replaceChildren(new Option('Todas las categorías', ''), ...cats.map((r) => new Option(`${r.categoria} (${r.reportes})`, r.categoria)));
+    sel.value = dash.params().cat || '';
+    sel.onchange = () => dash.setParams({ cat: sel.value || null });
+  });
+
+  dash.draw('todos_body', (tb) => {
+    const d = dash.data('reportes');
+    if (d.status !== 'ok') return tableState(tb, d.status, 7);
+    const cat = dash.params().cat;
+    const rows = d.data.filter((r) => !cat || r.categoria === cat)
+      .sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      cell(tr, `${SK.fecha(r.fecha)}, ${r.hora}`, 'sk-nw');
+      cell(tr, r.asesora, 'sk-nw');
+      cell(tr, r.categoria);
+      cell(tr, r.subcategoria);
+      cell(tr, r.proceso, 'sk-nw');
+      cell(tr, r.resumen, 'sk-wide');
+      cell(tr, SK.dur(r.respuesta_dev_min), 'sk-nw');
+      return tr;
+    }));
+  });
+})();
+</script>
+<script>
+{
+  if (window.d3) {
+    window.skRender();
+    let w = window.innerWidth, t;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      clearTimeout(t);
+      t = setTimeout(window.skRender, 150);
+    });
+  } else {
+    document.querySelectorAll('.sk-chart').forEach((el) => { el.classList.remove('dash-skeleton'); el.textContent = 'No se pudo cargar la librería de gráficos.'; });
+  }
+}
+</script>
+</body>
+</html>
